@@ -1,5 +1,10 @@
 # astro-simple-icons
 
+[![NPM License](https://img.shields.io/npm/l/astro-simple-icons)](https://github.com/KartoffelChipss/astro-simple-icons/blob/main/LICENSE)
+[![NPM Version](https://img.shields.io/npm/v/astro-simple-icons?label=version)](https://github.com/KartoffelChipss/astro-simple-icons/releases)
+[![NPM Downloads](https://img.shields.io/npm/dm/astro-simple-icons)](https://www.npmjs.com/package/astro-simple-icons)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/KartoffelChipss/astro-simple-icons/ci.yml?branch=main&label=ci)
+
 Every [Simple Icons](https://simpleicons.org) icon as a typed Astro component.
 
 ## Installation
