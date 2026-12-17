@@ -1,0 +1,30 @@
+---
+import type { IconData, IconProps } from './types.js';
+
+interface Props extends IconProps {
+    icon: IconData;
+}
+
+const {
+    icon,
+    size = 24,
+    color = 'currentColor',
+    title = icon.title,
+    ...attrs
+} = Astro.props;
+const fill = color === 'brand' ? `#${icon.hex}` : color;
+const a11y = title ? { role: 'img' } : { 'aria-hidden': 'true' as const };
+---
+
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill={fill}
+    {...a11y}
+    {...attrs}
+>
+    {title && <title>{title}</title>}
+    <path d={icon.path}></path>
+</svg>

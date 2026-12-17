@@ -1,0 +1,61 @@
+{
+    "name": "astro-simple-icons",
+    "version": "0.0.0",
+    "description": "Simple Icons as Astro components",
+    "keywords": [
+        "astro",
+        "astro-component",
+        "withastro",
+        "simple-icons",
+        "icons",
+        "svg",
+        "brand-icons"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./icons/*": {
+            "types": "./dist/icons/*.d.ts",
+            "default": "./dist/icons/*.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json && node scripts/generate.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "pnpm build && vitest run",
+        "prepack": "pnpm build",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "packageManager": "pnpm@11.28.5",
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^26.6.12",
+        "astro": "^7.5.2",
+        "eslint": "^10.17.0",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-astro": "^3.2.3",
+        "prettier": "^3.10.3",
+        "prettier-plugin-astro": "^1.1.2",
+        "simple-icons": "16.41.0",
+        "typescript": "~6.0.3",
+        "typescript-eslint": "^8.76.0",
+        "vitest": "^5.1.2"
+    },
+    "peerDependencies": {
+        "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
+    },
+    "license": "MIT"
+}
