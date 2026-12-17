@@ -1,0 +1,103 @@
+name: Release
+
+on:
+    schedule:
+        - cron: '23 6 * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    id-token: write
+
+concurrency:
+    group: release
+
+jobs:
+    release:
+        name: Release
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: main
+
+            - uses: pnpm/action-setup@v6
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Determine what to release
+              id: plan
+              run: |
+                  name=$(node -p "require('./package.json').name")
+                  version=$(node -p "require('./package.json').version")
+
+                  if [ -z "$(npm view "$name@$version" version 2>/dev/null || true)" ]; then
+                      echo "$version is not on npm yet, e.g. because an earlier run failed. Publishing it."
+                      echo "release=true" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+
+                  pnpm update --latest simple-icons
+
+                  if git diff --quiet -- package.json && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+                      echo "simple-icons is up to date, nothing to release."
+                      exit 0
+                  fi
+
+                  node scripts/bump-version.ts
+                  echo "release=true" >> "$GITHUB_OUTPUT"
+
+            - name: Check formatting
+              if: steps.plan.outputs.release
+              run: pnpm format:check
+
+            - name: Lint
+              if: steps.plan.outputs.release
+              run: pnpm lint
+
+            - name: Build
+              if: steps.plan.outputs.release
+              run: pnpm build
+
+            - name: Typecheck
+              if: steps.plan.outputs.release
+              run: pnpm typecheck
+
+            - name: Test
+              if: steps.plan.outputs.release
+              run: pnpm test
+
+            - name: Commit version bump
+              if: steps.plan.outputs.release
+              run: |
+                  git add package.json pnpm-lock.yaml
+                  if ! git diff --cached --quiet; then
+                      git config user.name 'github-actions[bot]'
+                      git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                      git commit -m "Release $(node -p "require('./package.json').version")"
+                      git push origin HEAD:main
+                  fi
+
+            - name: Publish to npm
+              if: steps.plan.outputs.release
+              run: npm publish
+
+            - name: Create GitHub release
+              if: steps.plan.outputs.release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  icons=$(node -p "require('./package.json').devDependencies['simple-icons']")
+                  gh release create "v$version" \
+                      --target "$(git rev-parse HEAD)" \
+                      --title "v$version" \
+                      --notes "Includes [simple-icons $icons](https://github.com/simple-icons/simple-icons/releases/tag/$icons)." \
+                      --generate-notes

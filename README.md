@@ -47,6 +47,12 @@ Both import styles are tree-shakable: only the icons you use end up in your serv
 
 All other attributes are passed to the `<svg>` element.
 
+## Versioning
+
+The major and minor version match the included Simple Icons version, so `16.41.x` contains the icons from Simple Icons `16.41`. The patch version is independent and also covers fixes to this package. The [release notes](https://github.com/KartoffelChipss/astro-simple-icons/releases) list the exact Simple Icons version.
+
+New Simple Icons versions are released automatically. As in Simple Icons itself, a major version can remove or rename icons.
+
 ## Development
 
 ```bash
